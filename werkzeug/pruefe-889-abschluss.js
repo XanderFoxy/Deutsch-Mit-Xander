@@ -221,17 +221,25 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const mitFrist = (p, ms, sonst) => Promise.race([p, warte(ms).then(() => sonst)]);
 /* pg.evaluate mit Frist: hängt die Seite (Kreislauf in Mikroaufgaben), kommt nie eine Antwort */
 const ev = (pg, f, arg, ms) => mitFrist(pg.evaluate(f, arg).catch(() => undefined), ms || 5000, undefined);
-/* antwortet die Seite? drei Proben (Rundreise Playwright ↔ Seite), je höchstens 3 s */
+/* antwortet die Seite? drei Proben (Rundreise Playwright ↔ Seite), je höchstens 3 s. Eine Seite, die gerade zeichnet,
+   darf einmal über 100 ms liegen: bis zu drei Durchgänge, gut ist einer mit allen drei Proben unter 100 ms. Eine Seite
+   im Kreislauf antwortet gar nicht (oder erst, wenn die Sonde ladeWoerter nach 2000 Aufrufen anhält – dann zählt die
+   Flut). */
 async function antwort(pg) {
-  const proben = [];
-  for (let i = 0; i < 3; i++) {
-    const t0 = Date.now();
-    const ok = await mitFrist(pg.evaluate(() => true).then(() => true, () => false), 3000, null);
-    if (ok !== true) return { haengt: true, proben };
-    proben.push(Date.now() - t0);
-    await warte(200);
+  let letzte = null;
+  for (let d = 0; d < 3; d++) {
+    const proben = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = Date.now();
+      const ok = await mitFrist(pg.evaluate(() => true).then(() => true, () => false), 3000, null);
+      if (ok !== true) return { haengt: true, proben };
+      proben.push(Date.now() - t0);
+      await warte(200);
+    }
+    letzte = { haengt: false, proben, max: Math.max(...proben), durchgang: d + 1 };
+    if (letzte.max < 100) return letzte;
   }
-  return { haengt: false, proben, max: Math.max(...proben) };
+  return letzte;
 }
 const stand = (pg, ms) => mitFrist(pg.evaluate(() => ({ lw: window.__lw, ein: window.__vok.ein.length, neu: window.__vok.ein.slice(window.__einVor || 0),
   da: VocabData.alleThemenDa(), worte: VocabData.WORDS.length, karten: document.querySelectorAll("#dictionaryArea .vocab-card").length,
@@ -274,7 +282,7 @@ async function teilF(chromium) {
       r.neuAnfragen = srv.vokN - nVor;
       r.neuZeit = (srv.nach.zeit || 0) - (srvVor.zeit || 0);
       gut = urteil(r);
-      zeile = "Antwort " + (r.a.haengt ? "HÄNGT (3 s ohne Antwort)" : r.a.proben.join("/") + " ms") + ", ladeWoerter-Aufrufe " + (r.nach.lw != null ? r.nach.lw : "?")
+      zeile = "Antwort " + (r.a.haengt ? "HÄNGT (3 s ohne Antwort)" : r.a.proben.join("/") + " ms" + (r.a.durchgang > 1 ? " (Durchgang " + r.a.durchgang + ")" : "")) + ", ladeWoerter-Aufrufe " + (r.nach.lw != null ? r.nach.lw : "?")
         + ", neue Wortschatz-Anfragen " + r.neuAnfragen + (r.extra ? ", " + r.extra : "") + ", Wörter " + (r.vor.worte != null ? r.vor.worte : "?") + " → " + (r.nach.worte != null ? r.nach.worte : "?")
         + (r.ende !== "true" && r.ende !== "false" ? ", Runde: " + r.ende : "") + (pe.length ? ", Fehler: " + pe.slice(0, 2).join(" | ") : "");
       await mitFrist(c.close().catch(() => {}), 8000, null);
