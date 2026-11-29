@@ -9951,6 +9951,14 @@ gegen 888 −21 ms (Punkt 4).
   HTTP-Speicher des Browsers, aber nicht beim Helfer (erster Besuch mit „Lernen“ vor der Übernahme: die Dateien, die vor
   ihr kamen – in S4 8 von 26 –, und ein zweiter Besuch innerhalb von 10 min), geht sie in die Reihe, obwohl sie schnell
   käme – das ist der Fall „wieder ohne Weiche“ von runde (dort +41 ms „Karte → startklar“); danach liegt sie beim Helfer.
+  **Ergänzt (Abschluss-Nachbesserung 1, nachgestellt von der Gesamtprüfung):** die +41 ms gelten nur, solange die Datei
+  im HTTP-Speicher noch frisch ist (GitHub Pages `max-age=600`, also innerhalb von 10 min). Danach fragt der Browser je
+  Datei mit 304 nach, und in der Reihe kostet jede eine Rundreise – 4 statt 26 Nachfragen zugleich, „Lernen → Wortschatz
+  ganz“ also etwa (Zahl dieser Dateien ÷ 4) × Rundreise. Nachgestellt (HTTP/2 + TLS mit ETag, 300 ms je
+  Wortschatz-Anfrage, 0 von 26 beim Helfer, alle 26 mit 304): 2 545 / 2 607 ms gegen 737 / 782 ms mit 9642d82f; frisch im
+  HTTP-Speicher 533 gegen 467 ms. Klein bleibt es, weil es nur einen Übergangsbesuch trifft (danach liegt alles beim
+  Helfer), im Feld meist nur einen Teil der Dateien (S4: 8 von 26) und weil jede Ansicht, die auf den ganzen Wortschatz
+  wartet, `eilig()` ruft. Kein Code dafür.
 - **Sonde** `werkzeug/pruefe-889-helfer.js` (neu, Punkt 3) H1–H9 und S1–S5; **Gegenprobe** 9642d82f: H1, H3, H6 rot,
   S1, S2, S4, S5 (zweiter Besuch) rot – Seite 26 zugleich (S4: 18), Server 6 (HTTP/1.1, mehr lässt Chromium je Rechner
   nicht zu); Mutante „ohne Nachsehen“: H2 rot.
