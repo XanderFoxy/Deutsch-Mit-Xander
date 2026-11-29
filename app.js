@@ -7508,14 +7508,14 @@
     return "";
   }
   /* Setzt die Betonung in einem Lesebereich — oder nimmt sie wieder weg. */
-  function leseBetonungAnwenden(bereich) {
+  function leseBetonungAnwenden(bereich, still) {
     if (!bereich) return;
     /* Die geprüften Betonungen stehen im Wortschatz, und der wird erst
        beim Wechsel nach „Lernen"/„Wissen" geladen. Ist er noch
        unterwegs, bliebe der ganze Text unmarkiert — seit nur noch
        Geprüftes markiert wird, gäbe es dann gar keine Betonung. Also
        nach dem Laden noch einmal drübergehen. */
-    if (leseBetonungAn() && wortschatzNachziehen(() => leseBetonungAnwenden(bereich))) {
+    if (leseBetonungAn() && wortschatzNachziehen(() => leseBetonungAnwenden(bereich, still), still)) {
       if (!(VocabData.WORDS && VocabData.WORDS.length)) return;
     }
     /* AUSDRÜCKLICH GEWÜNSCHT: im Kalenderbereich soll die Betonung nur
@@ -10666,6 +10666,22 @@
   function wortschatzEilig() {
     try { if (VocabData.eilig && !ruheImRaum()) VocabData.eilig(); } catch (e) { /* dann eben in der Reihe */ }
   }
+  /* FASSUNG 889, ABSCHLUSS-NACHBESSERUNG 1 (gegnerische Gesamtprüfung) — lohnt es, auf den ganzen Wortschatz zu warten?
+     Nein, wenn seine Runde beendet ist und trotzdem Themen fehlen (eine Datei ist gescheitert: offline, abgerissene
+     Verbindung, 404). Bisher hängte sich jede Ansicht, die nach dem Laden noch einmal zeichnet, dann an das schon
+     erfüllte Versprechen – sie zeichnete, wollte wieder nachzeichnen, und so ohne Ende in Mikroaufgaben: der ganze Tab
+     samt Live-Chat stand (888 genauso; data-vocab.js, ladenFertig). Jetzt zeichnet sie mit dem, was da ist, und
+     zeichnet nicht mehr nach. Wartet eine sichtbare Ansicht wirklich (still: nein, z. B. der verdeckt vorgezeichnete
+     Kompass) und ist man nicht im Raum, versucht data-vocab.js die gescheiterten Dateien noch einmal (nachholen:
+     höchstens einmal je Pause ab 30 s, nicht offline) – dann wird wie bisher gewartet. Kein Kreislauf: das
+     Nachzeichnen danach findet die Runde beendet und die Pause noch nicht um. Wirft etwas: nicht warten. */
+  function wortschatzVergeblich(still) {
+    try {
+      if (!VocabData.ladenFertig || !VocabData.ladenFertig()) return false;
+      if (VocabData.alleThemenDa && VocabData.alleThemenDa()) return false;
+      return !(!still && !ruheImRaum() && VocabData.nachholen && VocabData.nachholen());
+    } catch (e) { return true; }
+  }
   /* Wie wortschatzNachziehen(), aber MIT Anstoss.
      ------------------------------------------------------------
      GEMELDET: „Dass man in den Text klicken kann und die
@@ -10688,14 +10704,17 @@
      er ganz da ist) – darum wie die übrigen Warte-Zweige über wortschatzEilig() (alle übrigen Dateien zugleich wie in
      888; nicht im Klassenzimmer und nicht im Raum, dort bleibt die Reihe). Wer nur eine Karte unter „Lernen“ antippt,
      kommt hier nicht vorbei (Sonde pruefe-889-helfer.js K). */
-  function wortschatzHolenFuer(nachzeichnen) {
+  function wortschatzHolenFuer(nachzeichnen, still) {
     if (VocabData.alleThemenDa && VocabData.alleThemenDa()) return false;
-    wortschatzEilig();
+    if (wortschatzVergeblich(still)) return false;   // 889, Abschluss-Nachbesserung 1: Runde beendet, Datei gescheitert
+    if (!still) wortschatzEilig();
     wortschatzBereit().then(() => { try { nachzeichnen(); } catch (e) { /* Ansicht ist weg */ } });
     return true;
   }
 
-  function wortschatzNachziehen(nachzeichnen) {
+  /* still (889, Abschluss-Nachbesserung 1): die Ansicht ist verdeckt (der vorgezeichnete Kompass) – niemand wartet,
+     also kein wortschatzEilig() und kein neuer Versuch; nachgezeichnet wird trotzdem, wenn die Runde fertig ist */
+  function wortschatzNachziehen(nachzeichnen, still) {
     if (VocabData.alleThemenDa && VocabData.alleThemenDa()) return false;
     // Nicht selbst anstoßen: sonst würde schon der allererste Aufbau der Seite
     // den ganzen Wortschatz ziehen, obwohl niemand eine Wortansicht geöffnet
@@ -10706,17 +10725,18 @@
          Vorher kam hier nur „wird nachgeholt" ohne Anmeldung: wer „Lernen" und gleich danach „Wörterbuch" tippte,
          sah 289 statt 41 267 Einträge, bis er den Bereich wieder öffnete. */
       if (wortschatzGeplant) {
-        wortschatzEilig();   // 889, Nachbesserung Gesamt 2: wartet auf den ganzen Wortschatz (siehe wortschatzHolenFuer)
+        if (!still) wortschatzEilig();   // 889, Nachbesserung Gesamt 2: wartet auf den ganzen Wortschatz (siehe wortschatzHolenFuer)
         wortschatzGeplant.then(() => { try { nachzeichnen(); } catch (e) { /* Ansicht ist weg */ } });
         return true;
       }
       /* FASSUNG 837 — unter „Wissen" aufgeschoben (activateTab): eine Ansicht, die Wörter zeigt, holt sie jetzt selbst –
          nur nicht im Klassenzimmer. Dort fragt schon jeder Tipp (Betonung im Text) hier nach; das zog sofort wieder alle
          26 Wortdateien (Sonde 858). Im Raum holt sie, wer sie wirklich braucht (lcWoerterbuchHolen, Betonung-Schalter). */
-      if (wortschatzAufgeschoben && !klassenzimmerOffen()) { wortschatzAufgeschoben = false; return wortschatzHolenFuer(nachzeichnen); }
+      if (wortschatzAufgeschoben && !klassenzimmerOffen()) { wortschatzAufgeschoben = false; return wortschatzHolenFuer(nachzeichnen, still); }
       return true;
     }
-    wortschatzEilig();   // 889, Nachbesserung Gesamt 2: wartet auf den ganzen Wortschatz (siehe wortschatzHolenFuer)
+    if (wortschatzVergeblich(still)) return false;   // 889, Abschluss-Nachbesserung 1: Runde beendet, Datei gescheitert
+    if (!still) wortschatzEilig();   // 889, Nachbesserung Gesamt 2: wartet auf den ganzen Wortschatz (siehe wortschatzHolenFuer)
     wortschatzBereit().then(() => { try { nachzeichnen(); } catch (e) { /* Ansicht ist weg */ } });
     return true;
   }
@@ -79839,12 +79859,13 @@
     /* Der ganze Wortschatz wird erst beim Wechsel nach „Lernen“ geladen.
        Solange er unterwegs ist, hätte eine Reihe zu wenig Wörter zur
        Auswahl — also lieber kurz warten als eine halbe Reihe zeigen.
-       Kein Kreislauf: nach dem Laden ist alleThemenDa() wahr. */
+       Kein Kreislauf: nach dem Laden ist alleThemenDa() wahr – oder, wenn eine Datei gescheitert ist, die Runde beendet
+       (889, Abschluss-Nachbesserung 1: dann bleibt der Hinweis stehen wie in 888, ohne Neuzeichnen; wortschatzVergeblich). */
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa()) && flussPool().length < 300) {
       area.innerHTML = `<div class="question-card" style="text-align:center;">
         <p class="eyebrow">🦊 DER FUCHS AM FLUSS</p>
         <p class="empty-note">Der Fuchs sucht sich seine Steine zusammen …</p></div>`;
-      wortschatzEilig(); wortschatzBereit().then(() => renderFlussfuchs());
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit().then(() => renderFlussfuchs()); }   // 889, Abschluss-Nachbesserung 1
       return;
     }
     if (!flussSession) neueFlussSession();
@@ -80121,7 +80142,7 @@
     if (!text || text.trim().length < 40) { showToast("Hier steht noch kein Text zum Sammeln."); return; }
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa())) {
       showToast("Der Wortschatz wird geladen — gleich noch einmal antippen.");
-      wortschatzEilig(); wortschatzBereit();
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit(); }   // 889, Abschluss-Nachbesserung 1: ggf. neuer Versuch
       return;
     }
     const ergebnis = textAuswerten(text, 120);
@@ -80153,7 +80174,7 @@
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa())) {
       area.innerHTML = `<div class="question-card"><p class="eyebrow">📋 MEINE WORTLISTEN</p>
         <p class="empty-note">Der Wortschatz wird geladen …</p></div>`;
-      wortschatzEilig(); wortschatzBereit().then(() => renderWortlisten());
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit().then(() => renderWortlisten()); }   // 889, Abschluss-Nachbesserung 1
       return;
     }
     const listen = meineWortlisten();
@@ -80466,7 +80487,7 @@
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa()) && setzPool().length < 200) {
       area.innerHTML = `<div class="question-card"><p class="eyebrow">🅰️ DIE SETZEREI</p>
         <p class="empty-note">Der Setzkasten wird gefüllt …</p></div>`;
-      wortschatzEilig(); wortschatzBereit().then(() => renderSetzerei());
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit().then(() => renderSetzerei()); }   // 889, Abschluss-Nachbesserung 1
       return;
     }
     if (!setzSession) neueSetzSession();
@@ -80702,7 +80723,7 @@
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa())) {
       area.innerHTML = `<div class="question-card"><p class="eyebrow">⛓️ DIE WORTKETTE</p>
         <p class="empty-note">Die Kette wird geschmiedet …</p></div>`;
-      wortschatzEilig(); wortschatzBereit().then(() => renderWortkette());
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit().then(() => renderWortkette()); }   // 889, Abschluss-Nachbesserung 1
       return;
     }
     if (!ketteSession) neueKetteSession();
@@ -80877,7 +80898,7 @@
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa())) {
       area.innerHTML = `<div class="question-card"><p class="eyebrow">👁️ AUGENBLICK!</p>
         <p class="empty-note">Die Sätze werden geholt …</p></div>`;
-      wortschatzEilig(); wortschatzBereit().then(() => renderAugenblick());
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit().then(() => renderAugenblick()); }   // 889, Abschluss-Nachbesserung 1
       return;
     }
     if (!augSession) neueAugSession();
@@ -81068,7 +81089,7 @@
     if (!(VocabData.alleThemenDa && VocabData.alleThemenDa())) {
       area.innerHTML = `<div class="question-card"><p class="eyebrow">🧩 MEINE SÄTZE</p>
         <p class="empty-note">Der Wortschatz wird geladen …</p></div>`;
-      wortschatzEilig(); wortschatzBereit().then(() => renderMeineSaetze());
+      if (!wortschatzVergeblich()) { wortschatzEilig(); wortschatzBereit().then(() => renderMeineSaetze()); }   // 889, Abschluss-Nachbesserung 1
       return;
     }
     if (!msSession) neueMsSession();
@@ -91962,7 +91983,9 @@
        sein Banner nach, alles darunter rutscht, und man steht neben dem
        Ziel statt davor. Sie nehmen deshalb denselben Weg wie der Sprung
        aus dem Kalender. */
-    leseBetonungAnwenden(kompassArea);
+    /* 889, Abschluss-Nachbesserung 1 (Prüfer): verdeckt vorgezeichnet (z. B. nach der Anmeldung, kompassNachAnmeldung)
+       wartet niemand – kein wortschatzEilig(), die Reihe nach dem Lernen-Tipp bleibt */
+    leseBetonungAnwenden(kompassArea, vorzeichnen);
     sammelBinden(kompassArea, renderKompass);
     kompassArea.querySelectorAll(".wegweiser-item").forEach((a) => {
       a.addEventListener("click", (e) => {

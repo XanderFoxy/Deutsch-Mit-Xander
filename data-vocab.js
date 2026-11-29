@@ -88,6 +88,10 @@ const VocabData = (function () {
   /* Jede Datei nur EINMAL laden, auch wenn mehrere Themen sie brauchen. */
   const dateiLaeuft = {};
   const dateiFertig = {};
+  /* 889, Abschluss-Nachbesserung 1: welche Datei gescheitert ist (onerror) und ihr Skript – nachholen() versucht genau
+     diese noch einmal (unten bei ladenFertig) */
+  const dateiGescheitert = {};
+  const dateiSkript = {};
   function dateiLaden(datei) {
     if (dateiLaeuft[datei]) return dateiLaeuft[datei];
     dateiLaeuft[datei] = new Promise((fertig) => {
@@ -99,8 +103,10 @@ const VocabData = (function () {
       s.onerror = () => {
         // Fehlt eine Datei, bleibt dieses Thema leer statt die App zu brechen.
         console.warn('Vokabelteil fehlt: ' + datei);
+        dateiGescheitert[datei] = true;
         melden(false);
       };
+      dateiSkript[datei] = s;
       document.head.appendChild(s);
     });
     return dateiLaeuft[datei];
@@ -184,7 +190,13 @@ const VocabData = (function () {
   }
   function ladeWoerter() {
     if (alleLaufen) return alleLaufen;
-    const reihe = VOKABEL_THEMEN.map((t) => t[0]);
+    return woerterRunde(null);
+  }
+  /* eine Runde über alle Themen (nur: die Themen eines neuen Versuchs, nachholen()) – Reihe, Weichen, Frist und eilig()
+     wie bisher */
+  function woerterRunde(nur) {
+    const reihe = nur || VOKABEL_THEMEN.map((t) => t[0]);
+    rundeZu = false;
     alleLaufen = new Promise((fertig) => {
       /* Nachbesserung (Prüfer, Gesamt): auch transferSize 0 heißt „ohne Inhalt über die Leitung" – OHNE Helfer: dann
          kam die Datei aus dem Speicher des Browsers (eine Übertragung über die Leitung hat immer Kopfzeilen).
@@ -238,9 +250,11 @@ const VocabData = (function () {
         let frage = null;
         try {
           if (typeof caches !== "undefined" && caches && typeof caches.match === "function") {
+            /* Abschluss-Nachbesserung 1 (Prüfer): eine Datei, die im Speicher liegt, geht mit IHRER Antwort hinaus –
+               vorher erst, wenn alle 26 Antworten da waren (die übrigen 22 warteten auf die langsamste) */
             frage = Promise.all(reihe.map((thema) => Promise.all(themaDateien(thema).map((d) =>
               caches.match(new URL(dateiPfad(d), document.baseURI).href, { cacheName: KASTEN })))
-              .then((da) => { if (da.length && da.every(Boolean)) frei[thema] = true; })));
+              .then((da) => { if (da.length && da.every(Boolean)) frei[thema] = true; if (frei[thema] && !gestartet[thema]) weiter(); })));
           }
         } catch (e) { frage = null; }
         if (!frage) zugleich = reihe.length;
@@ -260,8 +274,46 @@ const VocabData = (function () {
       reiheWecken = () => { if (zugleich !== reihe.length) { zugleich = reihe.length; weiter(); } };
       weiter();
       wachen();
-    }).then(() => WORDS.length > 0);
+    }).then(() => {
+      rundeZu = true; rundeEndeUm = Date.now();
+      fehlRunden = alleThemenDa() ? 0 : fehlRunden + 1;
+      return WORDS.length > 0;
+    });
     return alleLaufen;
+  }
+  /* FASSUNG 889, ABSCHLUSS-NACHBESSERUNG 1 (gegnerische Gesamtprüfung) — EINE GESCHEITERTE DATEI FROR DEN TAB EIN.
+     Scheiterte auch nur eine Wortschatz-Datei (offline ohne Speicher, abgerissene Mobilverbindung, 404 – etwa während
+     Dateien von Hand hochgeladen werden), blieb alleThemenDa() für immer falsch, das Versprechen der Runde aber war
+     erfüllt. Jede Ansicht, die „nach dem Laden noch einmal zeichnen“ wollte (Wörterbuch, Vokabelliste, Betonung im
+     Text, Kompass mit Lese-Betonung, die Lernen-Spiele mit dem ganzen Wortschatz), hängte sich an das erfüllte
+     Versprechen, zeichnete sofort, wollte wieder nachzeichnen … ohne Ende in Mikroaufgaben: kein Bild, keine Eingabe,
+     auch der Live-Chat im selben Tab stand (888 genauso; nachgestellt: 8 s keine Antwort, 501 Aufrufe in 9,5 s).
+     Jetzt meldet diese Datei, dass die Runde beendet ist (ladenFertig), und die Ansichten zeichnen danach nicht mehr
+     nach (app.js wortschatzVergeblich). Eine gescheiterte Datei wird beim nächsten Bedarf noch einmal versucht
+     (nachholen, nur von einer Ansicht, die wirklich wartet) – höchstens einmal je Pause (30 s, nach jedem weiteren
+     Fehlschlag doppelt so lang, höchstens 10 min), nicht, solange der Browser „offline“ meldet, und nur die
+     gescheiterten Dateien. In 888 kam eine gescheiterte Datei bis zum Neuladen gar nicht mehr. */
+  let rundeZu = false, rundeEndeUm = 0, fehlRunden = 0;
+  const NACHHOL_PAUSE = 30000, NACHHOL_HOECHSTENS = 600000;
+  function ladenFertig() { return Boolean(alleLaufen) && rundeZu; }
+  function nachholen() {
+    if (!ladenFertig() || alleThemenDa()) return false;
+    try { if (navigator.onLine === false) return false; } catch (e) { /* weiter */ }
+    const pause = Math.min(NACHHOL_HOECHSTENS, NACHHOL_PAUSE * Math.pow(2, Math.max(0, fehlRunden - 1)));
+    if (Date.now() - rundeEndeUm < pause) return false;
+    const nochmal = VOKABEL_THEMEN.map((t) => t[0]).filter((thema) => !geladeneThemen[thema] && themaDateien(thema).some((d) => dateiGescheitert[d]));
+    if (!nochmal.length) return false;
+    nochmal.forEach((thema) => {
+      delete laufendeThemen[thema];
+      themaDateien(thema).forEach((d) => {
+        if (!dateiGescheitert[d]) return;
+        delete dateiGescheitert[d]; delete dateiLaeuft[d]; delete dateiFertig[d];
+        try { if (dateiSkript[d] && dateiSkript[d].parentNode) dateiSkript[d].parentNode.removeChild(dateiSkript[d]); } catch (e) { /* egal */ }
+        delete dateiSkript[d];
+      });
+    });
+    woerterRunde(nochmal);
+    return true;
   }
   function woerterDa() { return WORDS.length > 0; }
   // Läuft das Nachladen schon? Ansichten, die sich nachzeichnen wollen,
@@ -521,5 +573,5 @@ const VocabData = (function () {
     "Gartenarbeit": { article: "il", noun: "giardinaggio", syl: "giar-di-NAG-gio" },
   };
 
-  return { WORDS, ladeWoerter, eilig, ladeThema, woerterDa, ladenLaeuft, alleThemenDa, themenListe, HOBBIES_IT, PARTIKELN, REDEWENDUNGEN_KURZ, JUGENDSPRACHE, MATERIALS, LINKS, HOBBIES, COUNTRIES, LANGUAGES, LANGUAGE_SYL };
+  return { WORDS, ladeWoerter, eilig, ladeThema, woerterDa, ladenLaeuft, ladenFertig, nachholen, alleThemenDa, themenListe, HOBBIES_IT, PARTIKELN, REDEWENDUNGEN_KURZ, JUGENDSPRACHE, MATERIALS, LINKS, HOBBIES, COUNTRIES, LANGUAGES, LANGUAGE_SYL };
 })();
