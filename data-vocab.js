@@ -250,11 +250,13 @@ const VocabData = (function () {
         let frage = null;
         try {
           if (typeof caches !== "undefined" && caches && typeof caches.match === "function") {
-            /* Abschluss-Nachbesserung 1 (Prüfer): eine Datei, die im Speicher liegt, geht mit IHRER Antwort hinaus –
-               vorher erst, wenn alle 26 Antworten da waren (die übrigen 22 warteten auf die langsamste) */
+            /* Abschluss-Nachbesserung 1: „jede Datei mit IHRER Antwort hinaus statt mit der letzten“ wurde gebaut,
+               gemessen und zurückgenommen – kein Gewinn („wieder“, 4G, 6 Paare: Wortschatz ganz +8 ms n. s.), das
+               Einfügen streute nur zwischen das Einlesen der ersten Dateien (erstes → letztes Einfügen 48 → 110 ms,
+               5 von 6), SPIELSYSTEM.md „889 – Abschluss-Nachbesserung 1“. */
             frage = Promise.all(reihe.map((thema) => Promise.all(themaDateien(thema).map((d) =>
               caches.match(new URL(dateiPfad(d), document.baseURI).href, { cacheName: KASTEN })))
-              .then((da) => { if (da.length && da.every(Boolean)) frei[thema] = true; if (frei[thema] && !gestartet[thema]) weiter(); })));
+              .then((da) => { if (da.length && da.every(Boolean)) frei[thema] = true; })));
           }
         } catch (e) { frage = null; }
         if (!frage) zugleich = reihe.length;

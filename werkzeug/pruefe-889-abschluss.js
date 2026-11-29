@@ -18,19 +18,17 @@
       gescheiterte Datei wird beim nächsten Bedarf noch einmal versucht
       (nachholen: höchstens einmal je Pause, 30 s und dann doppelt so lang,
       nicht offline, nicht im Raum, nur die gescheiterten Dateien).
-   2. Unter dem Helfer geht eine Datei, die in seinem Speicher liegt, mit
-      IHRER Antwort hinaus (vorher erst, wenn alle 26 da waren).
+   2. (Unter dem Helfer „jede Datei mit IHRER Antwort aus dem Speicher“:
+      gebaut, gemessen, zurückgenommen – kein Gewinn; keine Prüfung hier.)
    3. Der verdeckt vorgezeichnete Kompass (nach der Anmeldung) ruft kein
       wortschatzEilig() mehr – die Reihe nach dem Lernen-Tipp bleibt.
 
    A  nachgebauter Browser (Node, Uhr, Skript-Tags):
-      A1 Helfer, alles im Speicher, eine Speicher-Antwort langsam (300 ms),
-         die ersten vier Skripte langsam: nach 50 ms laufen 25 Themen
       A2 zeit.js scheitert, kunst.js lädt ohne Inhalt: Runde beendet,
          nachholen() erst nach 30 s, dann genau zeit.js; nach dem zweiten
          Fehlschlag erst nach 60 s; offline nie; kunst.js nie (kein Fehler
          beim Laden); kommt zeit.js, ist nichts mehr nachzuholen
-   GA Gegenprobe A: data-vocab.js aus VOR (ea597de1): A1, A2 rot
+   GA Gegenprobe A: data-vocab.js aus VOR (ea597de1): A2 rot
    F  die echte Seite (Chromium, ohne Helfer, Gast; der Prüfserver liefert
       einzelne vokabeln/*.js als 404): nach dem Ende der Runde – antwortet
       die Seite (3 Proben, jede unter 100 ms)? wie oft wird
@@ -125,12 +123,6 @@ function kasten(code, o) {
 }
 async function aPruefen(code) {
   const r = {};
-  { const erste = new Set(["alltag", "bildung", "denken", "essen"]);
-    const k = kasten(code, { helfer: true, speicherMs: (d) => (d === "zeit" ? 300 : 3), ladeMs: (d) => (erste.has(d) ? 1000 : 5) });
-    k.V.ladeWoerter();
-    await k.vor(50); const nach50 = k.log.start.length;
-    await k.vor(2000);
-    r.A1 = { nach50, ende: k.log.start.length, da: k.V.alleThemenDa() }; }
   { const k = kasten(code, { fehlt: new Set(["zeit"]), kaputt: new Set(["kunst"]) });
     const V = k.V, a = {};
     if (typeof V.ladenFertig !== "function" || typeof V.nachholen !== "function") { r.A2 = { ohne: true }; return r; }
@@ -156,7 +148,6 @@ async function aPruefen(code) {
 const aUrteil = (r) => {
   const a = r.A2 || {};
   return {
-    A1: r.A1.nach50 >= 25 && r.A1.ende === 26 && r.A1.da,
     A2: !a.ohne && a.vorher === false && a.n1 === 26 && a.fertig1 === true && a.da1 === false && a.sofort === false && a.bei29 === false
       && a.bei30 === true && a.fertigWaehrend === false && a.n2 === 27 && a.neu2.join() === "zeit" && a.fertig2 === true
       && a.bei31nachZweitem === false && a.bei61nachZweitem === true && a.n3 === 28 && a.offline === false && a.online === true
@@ -457,7 +448,6 @@ async function teilV(chromium) {
     console.log("\nA  DATA-VOCAB.JS IM NACHGEBAUTEN BROWSER\n");
     const code = fs.readFileSync(path.join(WURZEL, "data-vocab.js"), "utf8");
     const r = await aPruefen(code), u = aUrteil(r);
-    sage(u.A1, "A1 Helfer, alles im Speicher, eine Speicher-Antwort 300 ms, die ersten vier Skripte langsam: nach 50 ms laufen 25 Themen (nicht erst nach der langsamsten Antwort)", JSON.stringify(r.A1));
     sage(u.A2, "A2 zeit.js scheitert, kunst.js ohne Inhalt: Runde beendet, neuer Versuch erst nach 30 s und nur zeit.js, dann erst nach 60 s, offline nie, kunst.js nie, danach nichts mehr", JSON.stringify(r.A2));
   }
   if (NUR.includes("G")) {
@@ -466,7 +456,6 @@ async function teilV(chromium) {
     if (!alt) sage(false, "GA data-vocab.js aus " + VOR + " nicht lesbar");
     else {
       const g = aUrteil(await aPruefen(alt));
-      sage(!g.A1, "GA A1: data-vocab.js aus " + VOR + " (wartet auf alle 26 Speicher-Antworten) fällt auf");
       sage(!g.A2, "GA A2: data-vocab.js aus " + VOR + " (kein „Runde beendet“, kein neuer Versuch) fällt auf");
     }
   }
