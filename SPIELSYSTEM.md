@@ -9080,9 +9080,11 @@ in derselben Runde – nur ohne die Wartezeit. Aufgaben aus MODULE-PLAN.md M3b �
 **Kurz:** Wer nach dem Öffnen unter „Lernen“ eine Karte antippt und gleich „Runde starten“ drückt, hat die erste Frage
 auf 4G nach 1,2–1,9 statt 3,0–3,3 s, auf 3G nach 2,7–3,2 statt 15,3–15,5 s (gegen 888, je 6 Paare, gesichert); die
 Karte ist 0,3–0,7 s früher startklar (**richtiggestellt in Runde 2:** gemessen ohne Helfer; „Karte → startklar“ hängt an
-der Reihe, und die griff bis Runde 2 unter dem Helfer nicht – im Feld galt dieser Teil nur, wer beim ersten Besuch
-„Lernen“ tippt, bevor der Helfer übernommen hat; „Runde starten → Frage“ hängt nicht an der Reihe. Messung MIT Helfer:
-Abschnitt „Nachbesserung Gesamt (Runde 2)“). Gemessen wurde auch alles andere auf diesem Weg – gesichert langsamer ist dort
+der Reihe, und die griff bis Runde 2 unter dem Helfer nur halb oder gar nicht – im Feld galt dieser Teil ganz nur, wer
+beim ersten Besuch „Lernen“ tippt, bevor der Helfer übernommen hat; danach, beim ersten Besuch, zum größten Teil (die
+ersten 4 gingen vor, dann alle übrigen: 4G 971 → 421 ms), beim zweiten Besuch gar nicht (4G 932 → 1 001, 3G 4 348 →
+4 361 ms; 888 → 9642d82f, Mediane aus zwei Reihen, ungepaart). „Runde starten → Frage“ hängt nicht an der Reihe. Seit Runde 2 gilt die Reihe auch unter dem Helfer – Messung
+MIT Helfer: Abschnitt „Nachbesserung Gesamt (Runde 2)“, Punkt 4). Gemessen wurde auch alles andere auf diesem Weg – gesichert langsamer ist dort
 nichts außer +1,5 KB Code und (Nachbesserung 1 nachgemessen) EIN Langläufer von 60–120 ms in den 3 s nach der ersten
 Frage, den 888 dort nicht hatte; die Antwort 1 s nach der Frage ist nicht langsamer. **Nicht** gemessen hatte das Werkzeug die Ansichten, die auf den GANZEN Wortschatz warten
 (sechs Spiele unter „Lernen“, „Alle Wörter dieses Textes in eine Liste“, „Hörspiel mit meiner Stimme“): mit der Reihe
@@ -9461,6 +9463,10 @@ dazu +0,1 KB (min/data-vocab.js +71 B, min/app.js +14 B, die Spiele in min/app-t
    sortieren. Dazu, ebenfalls nicht gebaut: „Runde starten“ ruft eilig() auch dann, wenn man im Raum ist (gemessen
    ist es so); die neuen Warte-Zweige lassen den Raum aus. Vereinheitlichen (auch dort `wortschatzEilig()`) wäre ein
    eigener kleiner Schritt – im Raum wartete die Runde mit dem Wortschatz dann auf die Reihe.
+   (**Nachbesserung Gesamt 2: erledigt** – die wartenden Zweige von `wortschatzNachziehen` und `wortschatzHolenFuer`
+   rufen jetzt `wortschatzEilig()`; das gilt auch für den Betonungsschalter (auch er wartet auf den ganzen Wortschatz);
+   im Raum – auch beim Lesen im Klassenzimmer – bleibt die Reihe (`ruheImRaum`). Abschnitt „Fassung 889 — Nachbesserung
+   Gesamt (Runde 2)“, Punkt 2.)
 5. **Kleine Neigungen ohne Befund (beobachten):** (a) 4G mit Konto, „Lernen → Karten“ kalt: +104, +105, +41, +46, +4 ms
    in fünf Läufen (nie gesichert; mit Gast −18/−19, auf 3G −11/−21; A/A ±47); die Zeiten sind zweigipflig (≈ 0,4 oder
    ≈ 0,65 s, bei 888 seltener oben); satzbau.js ist es nicht (889 vor/nach dieser Änderung: +3 [−100…+132]). (b)
@@ -9879,3 +9885,309 @@ min/app-teil-rest3.js (+58 B, nur wer „Lernen“ öffnet). Jede Änderung an a
 3. Runde Offen 4 (Wörterbuch, Betonung im Text, Kompass) und Offen 6 (WebKit meldet für den Speicher die volle Größe)
    bleiben; Offen 2, 5, 7 unverändert.
 4. `DMA_VERSION` erst bei der Lieferung (`node werkzeug/fassung-setzen.js 889`).
+
+## Fassung 889 — Nachbesserung Gesamt (Runde 2)
+
+Stand 29.11.2026, Hauptbaum, Arbeitszweig `claude/audio-pronunciation-live-chat-3a5elt`, ab 9642d82f (Nachbesserung
+Gesamt 1). Commits 946513cf (Code), c4e0a659 (Sonde, Messwerkzeug, Richtigstellungen) und dieser (Messung, Logbuch).
+Noch nicht ausgeliefert: `DMA_VERSION` und fassung.json bleiben 888, main unberührt. **Für Xander unsichtbar** – nichts
+an Aussehen, Größe oder Bedienung. Es ändert sich nur, in welcher Folge die 26 Wortschatz-Dateien über die Leitung gehen,
+wenn der Helfer (sw.js) die Seite steuert, und dass Wörterbuch, Betonung im Text und Kompass den Wortschatz anstoßen,
+auf den sie ohnehin warten.
+
+**Kurz:** Mit Helfer greift die Reihe jetzt auch dort, wo sie bisher nie griff: beim **zweiten Besuch** (Wortschatz noch
+nicht beim Helfer) ist die Karte auf 4G 0,65 s, auf 3G 3,0 s früher startklar und die erste Frage 0,7 bzw. 3,1 s früher
+da als mit 9642d82f (je 6 von 6 Paaren). Beim **ersten Besuch nach der Übernahme** griff sie schon in 9642d82f zum
+größten Teil – dort ist „Karte → startklar“ nicht gesichert anders. **„Wieder“** (alles beim Helfer): keine Zeit
+gesichert langsamer; die übrigen 22 Dateien gehen im Median 40–80 ms später hinaus (Nachsehen im Speicher). Gegen 888
+gelten die Gewinne von 889 damit auch MIT Helfer: Karte 4G −0,55 bis −0,6 s, 3G −3,0 bis −3,2 s, erste Frage ab dem
+Lernen-Tipp 4G −1,6 bis −1,7 s, 3G −11,1 bis −11,6 s (je 6/6). Ehrlich dazu: auf 3G ist beim ersten Besuch der GANZE
+Wortschatz 0,7 s später da als in 888 (schon in 9642d82f so; wer ihn ganz braucht, holt ihn mit eilig()), und
+„Lernen → Karten“ war in diesem Fall auf 4G gegen 9642d82f +36 ms (11 von 12 Paaren) – ohne Ursache im geänderten Code,
+gegen 888 −21 ms (Punkt 4).
+
+**1. Wichtig – die Reihe griff im Feld fast nie, sobald der Helfer die Seite steuert (behoben).**
+- **Befund (Prüfer, nachgestellt mit `?mit-sw`, Server hält jede vokabeln/*.js 1,5 s zurück):** Chromium meldet für
+  JEDE Antwort durch den Helfer `transferSize` 0 – auch wenn er sie gerade über die Leitung geholt hat. Die Weiche in
+  `ladeWoerter` (`ohneInhalt`: transferSize 0 oder kleiner als encodedBodySize, dazu `schonDa` und der Beobachter) hielt
+  das für „aus dem Speicher“ und schickte alle zugleich wie 888: (a) erster Besuch, der Helfer hat übernommen (er meldet
+  sich 2,5 s nach `load` an), bevor „Lernen“ getippt wird – die Reihe startet mit 4, alle 26 melden 0, nach der ersten
+  fertigen Datei gehen die übrigen 22 zugleich; (b) zweiter Besuch, Helfer steuert, Wortschatz nie geladen –
+  `data-vocab.js` meldet [0, 25 658] → `schonDa`, 1,0 s nach dem Start 26 von 26 angefordert, alle vom Server; (c)
+  Helferwechsel 888 → 889 ebenso. Ursache seit Strang runde (8522efe4 Beobachter, 24b4c3e2 `schonDa`), verschärft in
+  Gesamt 1 (transferSize 0 zählt). Kein Rückschritt gegenüber 888 (dort immer alle zugleich), aber die Aussage in
+  Logbuch und Funk war falsch: alle Messungen und Sonden zur Reihe liefen OHNE Helfer (unter Playwright meldet
+  index.html ihn wegen `navigator.webdriver` nur mit `?mit-sw` an; die Seitensonden setzen `serviceWorkers: "block"`).
+  Im Feld steuert der Helfer die Seite ab dem zweiten Besuch immer und beim ersten ab etwa 3 s nach dem Öffnen.
+  Nachgestellt hier noch einmal mit den Skripten des Prüfers (`erstbesuch.js`, `zweitbesuch.js`): erster Besuch,
+  Helfer übernommen vor „Lernen“ – 9642d82f 4 Dateien beim Server vor dem Ende der ersten, danach die übrigen 22, ganz
+  nach 7,7 s (der Prüfserver spricht HTTP/1.1: 6 Verbindungen); jetzt bis zum Ende 4 zugleich, ganz nach 10,9 s
+  (26 / 4 × 1,5 s); zweiter Besuch – 9642d82f 1,0 s nach dem Start 26 von 26 angefordert (`data-vocab.js` [0, 25 658]),
+  jetzt 4 von 26 ([0, 26 284]).
+- **Jetzt (data-vocab.js `ladeWoerter`):** steuert ein Helfer die Seite (`navigator.serviceWorker.controller`), entscheidet
+  nicht mehr transferSize, sondern **sein Speicher**: für jede der 26 Dateien
+  `caches.match(<gestempelte Adresse>, { cacheName: "dma-dateien-1" })` – derselbe Speicher (`KASTEN` in sw.js) und
+  derselbe Schlüssel, unter dem `gestempelt()` im Helfer nachsieht (die absolute Adresse des Skripts mit `?v=`, aus
+  `dateiPfad`, das auch `dateiLaden` benutzt; dasselbe Muster wie app.js beim Nachholen der Teile, Sonde 887-modul-app
+  A7). Eine Datei, die dort liegt, kommt ohne die Leitung: sie zählt nicht zu den 4 und geht sofort hinaus; was fehlt,
+  geht in die Reihe (**höchstens 4 zugleich über die Leitung**, nicht mehr „höchstens 4 Dateien“). Ohne Helfer gilt die
+  Weiche über transferSize wie bisher – nur ein Eintrag, der doch durch einen Helfer kam (`workerStart > 0`: er übernahm
+  mitten im Laden, beim ersten Besuch; dann liegt nichts in seinem Speicher), zählt dort nicht mehr. Frist
+  (`VOKABEL_FRIST` 12 s) und `eilig()` gelten unverändert, das Versprechen ist dasselbe.
+- **Warum dieser Weg (Vorschlag des Prüfers geprüft, abgewandelt):** Der Vorschlag (`caches.open` → `match` auf eine
+  Datei oder `data-vocab.js`) ist im Kern richtig, aber: `data-vocab.js` sagt nichts über den Wortschatz (beim ersten
+  Besuch kam es vor dem Helfer, danach liegt es immer in seinem Speicher); EINE Wortschatz-Datei sagt nichts über die
+  anderen (wer im Wörterbuch nur ein Thema geöffnet hat, oder nach einer Fassung, die drei Themen neu bringt) – darum je
+  Datei, und was da ist, läuft an der Reihe vorbei. `caches.open` legt den Speicher an, wenn es ihn nicht gibt;
+  `caches.match` mit `cacheName` tut das nicht. **Kosten:** die 26 Abfragen gehen vor der ersten Datei hinaus, die
+  ersten vier warten aber NICHT auf die Antwort – im Netz kostet das Nachsehen also nichts; liegt alles im Speicher,
+  gehen die übrigen 22 mit der Antwort hinaus (Sonde S3: 26 Abfragen in der ruhigen Seite 3,1–10,4 ms in vier Läufen;
+  im Messwerkzeug bei CPU 4× während des Lernen-Tipps vom ersten bis zum letzten Einfügen im Median 40–80 ms, vorher
+  0–1 ms).
+  **Safari/iOS:** `caches` gibt es im Fenster seit Safari 11.1 (wie den Helfer selbst); fehlt es oder scheitert die
+  Abfrage (privates Fenster, Fehler), gehen alle zugleich hinaus wie in 888 – ebenso, wenn `navigator.serviceWorker`
+  nicht lesbar ist. Damit ist für Safari unter dem Helfer auch runde Offen 6 erledigt (dort entscheidet nicht mehr
+  transferSize); offen bleibt sie nur ohne Helfer (HTTP-Speicher des Browsers). **Grenzfall:** liegt eine Datei im
+  HTTP-Speicher des Browsers, aber nicht beim Helfer (erster Besuch mit „Lernen“ vor der Übernahme: die Dateien, die vor
+  ihr kamen – in S4 8 von 26 –, und ein zweiter Besuch innerhalb von 10 min), geht sie in die Reihe, obwohl sie schnell
+  käme – das ist der Fall „wieder ohne Weiche“ von runde (dort +41 ms „Karte → startklar“); danach liegt sie beim Helfer.
+- **Sonde** `werkzeug/pruefe-889-helfer.js` (neu, Punkt 3) H1–H9 und S1–S5; **Gegenprobe** 9642d82f: H1, H3, H6 rot,
+  S1, S2, S4, S5 (zweiter Besuch) rot – Seite 26 zugleich (S4: 18), Server 6 (HTTP/1.1, mehr lässt Chromium je Rechner
+  nicht zu); Mutante „ohne Nachsehen“: H2 rot.
+
+**2. Klein 3 – Wörterbuch, Betonung, Kompass holen den Wortschatz über `wortschatzEilig()` (behoben).**
+`wortschatzNachziehen` (die Ansichten, die sofort mit dem zeichnen, was da ist, und noch einmal, wenn er ganz da ist:
+Wörterbuch, Vokabelliste, Betonung im Text, Kompass/Lesetexte mit Lese-Betonung, Aussprachekurs) und `wortschatzHolenFuer`
+(der ausdrückliche Tipp, z. B. Betonung im Text unter „Wissen“) warteten auf den ganzen Wortschatz, riefen aber
+`eilig()` nicht – sie warteten also auf die Reihe (mit der Reihe 0,1–0,4 s später vollständig, runde Offen 4). Jetzt
+rufen genau die wartenden Zweige `wortschatzEilig()` (alle übrigen Dateien zugleich wie in 888; nicht im Klassenzimmer
+und nicht im Raum, `ruheImRaum`) – gleiches Muster wie renderSetup, „Runde starten“ und Vokabelmeister (Gesamt 1). Der
+Zweig „Laden läuft nicht und ist nicht geplant“ meldet weiter nur „wird nachgeholt“ ohne Anstoß. Wer nur eine Karte
+unter „Lernen“ antippt, kommt hier nicht vorbei (nachgesehen: kein Aufruf auf diesem Weg; Sonde K1, auch mit
+Lese-Betonung an). **Sonde K** (ohne Helfer, Server hält jede Datei 1,5 s zurück): K1/K1b Lernen → Karte „wortstellung“
+höchstens 4 zugleich unterwegs; K2 Lernen → gleich „Wörterbuch“: 400 ms danach 26 von 26 angefordert; K3 „Wissen“
+(Wortschatz aufgeschoben) mit Lese-Betonung an → der Kompass holt ihn: 26 von 26; K4 Wörterbuch im Raum
+(`LiveChat.lage` „drin“): die Reihe bleibt. **Gegenprobe** 9642d82f: K2 und K3 rot (4 von 26), K1, K1b, K4 grün.
+Damit ist runde Offen 4 erledigt (dort vermerkt).
+
+**3. Klein 4 – neue Sonde mit Helfer** `werkzeug/pruefe-889-helfer.js` (`NUR=HGSK`, 26 Prüfungen, ~80 s):
+- H (ohne Browser, nachgebaut: Skript-Tags, Resource Timing wie Chromium unter dem Helfer – transferSize 0,
+  workerStart > 0 –, `navigator.serviceWorker`, `caches`, Uhr): H1 nichts im Speicher → höchstens 4, alle 26; H2 alles
+  im Speicher → 4 sofort, 26 nach der Antwort, keine über die Leitung; H3 10 von 26 im Speicher → die 10 sofort, über die
+  Leitung höchstens 4; H4 kein `caches` / H5 `caches.match` scheitert → alle 26 (wie 888); H6 ohne Helfer begonnen,
+  Übernahme nach der ersten Datei → die Reihe bleibt; H7 Frist; H8 eilig(); H9 Adresse = Skript, vor dem ersten Skript,
+  Speichername = `KASTEN` in sw.js (beide Dateien verweisen aufeinander).
+- S (Chromium, `?mit-sw`, min/ wie ausgeliefert; gezählt in der Seite – eingefügt, noch nicht geladen, gefangen am
+  Dokument vor dem `onload` des Skripts – und beim Server – Antworten in Arbeit): S1 erster Besuch, „Lernen“ nach der
+  Übernahme: Seite 4, Server 4; S2 zweiter Besuch, Wortschatz nie geladen: 4/4; S3 „wieder“: 0 Anfragen beim Server,
+  26 zugleich; S4 „Lernen“ vor der Übernahme (sie kam 2,36 s nach dem ersten Einfügen): 4/4, 18 der 26 unter dem
+  Helfer; S5 Helferwechsel (Helfer aus 4bd701b3 steuert die neue Seite): zweiter Besuch 4/4, „wieder“ 0 Anfragen, 26
+  zugleich. (Ein erster Lauf zählte in der Seite 5 statt 4 – gezählt wurde erst im `onload`, wo data-vocab.js schon die
+  nächste Datei einfügt; der Server sah auch dort höchstens 4. Seither wird am Dokument gefangen, wie im Messwerkzeug.)
+- K siehe Punkt 2. Gegenproben siehe Punkte 1 und 2.
+
+**4. Messung MIT Helfer** (`werkzeug/ladezeit-messen.js`, Fall „uebung“, Karte „wortstellung“; neu `--arten swerst`
+(erster Besuch, getippt erst, wenn der Helfer übernommen hat, +0,3 s) und `swzweit` (zweiter Besuch: der erste nur bis
+der Helfer steht, ohne Tipp; Wortschatz NICHT in seinem Speicher); `sw` ist im Fall „uebung“ „wieder“ mit Helfer (die
+Vorbereitung tippt „Lernen“, der Wortschatz liegt in seinem Speicher; viertes Öffnen, Helfer gestoppt). Neu je Öffnen:
+Wortschatz höchstens zugleich (Seite: eingefügt, noch nicht geladen; Server: Antworten in Arbeit) und die Spanne vom
+ersten bis zum letzten Einfügen. CPU 4×, HTTP/2 + TLS, 4G 9 Mbit/s/60 ms (Fenster 16 s), 3G 1,6 Mbit/s/150 ms (Fenster
+32 s), Gast. Je Paar ein Aufruf mit `--laeufe 1` unter der Chromium-Sperre, Reihenfolge abwechselnd (A B, B A, …), je
+6 Paare; A/A = derselbe Stand zweimal (Vorzeichen je zweitem Paar gedreht). B = dieser Stand (Schnappschuss
+`/tmp/claude-0/r2/vB`, Code gleich 946513cf/c4e0a659), A = 9642d82f bzw. 888 (4bd701b3); alle drei Bäume mit denselben
+großen Ordnern. Median A → B, gepaarter Unterschied B − A [95 %], ↑/↓ = Paare, in denen B langsamer/schneller war;
+**fett** = gesichert (95 % ohne Null und Vorzeichentest p < 0,05 – bei 6 Paaren heißt das 6 von 6). Daten
+`/tmp/claude-0/r2/mess/`, Tabellen aus `tabelle.js` dort (Bootstrap und Vorzeichentest wie im Werkzeug).
+
+**4G, erster Besuch, getippt nach der Übernahme (swerst)** (Paare: gegen 9642d82f 6, gegen 888 6, A/A 6)
+
+| Maß (ms bzw. Anzahl) | gegen 9642d82f: A → B, B−A [95 %] ↑/↓ | gegen 888: A → B, B−A [95 %] ↑/↓ | A/A: B−A [95 %] ↑/↓ |
+|---|---|---|---|
+| Karte → startklar | 421 → 353, −44 [−105…+16] 2↑/4↓ | 971 → 377, **−599 [−647…−563] 0↑/6↓** | −15 [−50…+31] 3↑/3↓ |
+| Runde starten → Frage | 211 → 182, −36 [−78…+21] 1↑/5↓ | 1 196 → 151, **−1 029 [−1 160…−922] 0↑/6↓** | −2 [−28…+18] 3↑/3↓ |
+| Lernen-Tipp → Frage | 1 248 → 1 210, −6 [−162…+50] 3↑/3↓ | 2 833 → 1 086, **−1 740 [−1 865…−1 634] 0↑/6↓** | −87 [−105…+70] 1↑/5↓ |
+| Lernen → Karten | 271 → 294, **+40 [+12…+83] 6↑/0↓** | 252 → 233, −21 [−49…+42] 2↑/4↓ | −9 [−51…+42] 3↑/3↓ |
+| Lernen → Wortschatz ganz | 2 860 → 2 769, **−70 [−120…−34] 0↑/6↓** | 2 820 → 2 675, −146 [−226…−16] 1↑/5↓ | −53 [−136…+46] 1↑/5↓ |
+| Lernen → Kategorie „artikel“ da | 3 124 → 3 001, **−123 [−183…−60] 0↑/6↓** | 3 094 → 2 910, **−210 [−332…−45] 0↑/6↓** | −57 [−122…+69] 2↑/4↓ |
+| Wortschatz zugleich (Seite) | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| Wortschatz zugleich (Server) | 22 → 4, **−18 [−18…−18] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| erstes → letztes Einfügen | 577 → 2 168, **+1 589 [+1 565…+1 668] 6↑/0↓** | 1 → 2 158, **+2 158 [+2 103…+2 213] 6↑/0↓** | −19 [−58…+74] 2↑/4↓ |
+| bereit | 1 381 → 1 362, −14 [−83…+98] 2↑/4↓ | 1 304 → 1 381, +24 [−227…+202] 4↑/2↓ | +14 [−16…+77] 3↑/3↓ |
+| Sperrzeit 0–Fenster | 608 → 565, −15 [−114…+100] 3↑/3↓ | 487 → 535, +55 [−239…+95] 4↑/2↓ | −14 [−98…+52] 3↑/3↓ |
+
+**4G, zweiter Besuch, Wortschatz nicht im Speicher des Helfers (swzweit)** (Paare: gegen 9642d82f 6, gegen 888 6, A/A 6)
+
+| Maß (ms bzw. Anzahl) | gegen 9642d82f: A → B, B−A [95 %] ↑/↓ | gegen 888: A → B, B−A [95 %] ↑/↓ | A/A: B−A [95 %] ↑/↓ |
+|---|---|---|---|
+| Karte → startklar | 1 001 → 364, **−646 [−666…−562] 0↑/6↓** | 932 → 415, **−547 [−644…−501] 0↑/6↓** | −17 [−81…+73] 3↑/3↓ |
+| Runde starten → Frage | 216 → 144, −58 [−86…−1] 1↑/5↓ | 1 218 → 172, **−1 070 [−1 286…−794] 0↑/6↓** | +12 [−9…+38] 4↑/2↓ |
+| Lernen-Tipp → Frage | 2 100 → 1 377, **−717 [−840…−627] 0↑/6↓** | 2 915 → 1 389, **−1 596 [−1 811…−1 329] 0↑/6↓** | −42 [−177…+108] 2↑/4↓ |
+| Lernen → Karten | 318 → 304, +19 [−75…+35] 4↑/2↓ | 299 → 313, −7 [−54…+99] 2↑/4↓ | −22 [−97…+8] 1↑/5↓ |
+| Lernen → Wortschatz ganz | 2 992 → 2 962, −93 [−208…+138] 2↑/4↓ | 2 912 → 2 870, −11 [−359…+302] 3↑/3↓ | −9 [−233…+133] 3↑/3↓ |
+| Lernen → Kategorie „artikel“ da | 3 311 → 3 199, −172 [−236…+32] 1↑/5↓ | 3 242 → 3 093, −147 [−403…+241] 2↑/4↓ | −24 [−228…+155] 3↑/3↓ |
+| Wortschatz zugleich (Seite) | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| Wortschatz zugleich (Server) | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| erstes → letztes Einfügen | 1 → 2 144, **+2 142 [+2 061…+2 171] 6↑/0↓** | 0 → 2 131, **+2 130 [+2 065…+2 201] 6↑/0↓** | +7 [−70…+178] 3↑/3↓ |
+| bereit | 1 023 → 1 004, −13 [−102…+68] 2↑/4↓ | 996 → 934, −11 [−214…+106] 3↑/3↓ | −6 [−66…+82] 3↑/3↓ |
+| Sperrzeit 0–Fenster | 575 → 478, −112 [−206…−31] 1↑/5↓ | 430 → 413, −13 [−108…+128] 2↑/4↓ | −44 [−104…+24] 1↑/5↓ |
+
+**4G, „wieder“, Wortschatz im Speicher des Helfers (sw)** (Paare: gegen 9642d82f 6, gegen 888 6, A/A 6)
+
+| Maß (ms bzw. Anzahl) | gegen 9642d82f: A → B, B−A [95 %] ↑/↓ | gegen 888: A → B, B−A [95 %] ↑/↓ | A/A: B−A [95 %] ↑/↓ |
+|---|---|---|---|
+| Karte → startklar | 270 → 178, **−94 [−156…−40] 0↑/6↓** | 199 → 179, −9 [−56…+63] 2↑/4↓ | +23 [−37…+52] 4↑/2↓ |
+| Runde starten → Frage | 129 → 152, +17 [−24…+32] 5↑/1↓ | 156 → 129, −36 [−47…−14] 0↑/5↓ | −21 [−39…+30] 2↑/4↓ |
+| Lernen-Tipp → Frage | 1 306 → 1 142, −203 [−268…+37] 2↑/4↓ | 1 185 → 1 139, −32 [−195…+112] 3↑/3↓ | +30 [−139…+144] 4↑/2↓ |
+| Lernen → Karten | 255 → 236, −33 [−94…+88] 2↑/4↓ | 263 → 246, −18 [−55…+44] 1↑/5↓ | −1 [−47…+63] 3↑/3↓ |
+| Lernen → Wortschatz ganz | 680 → 610, −38 [−104…+49] 2↑/4↓ | 625 → 674, +87 [−33…+161] 5↑/1↓ | +16 [−44…+249] 3↑/3↓ |
+| Lernen → Kategorie „artikel“ da | 1 161 → 1 076, −75 [−190…+119] 2↑/4↓ | 1 108 → 1 025, −35 [−211…+113] 3↑/3↓ | +63 [−162…+256] 4↑/2↓ |
+| Wortschatz zugleich (Seite) | 26 → 25, −1 [−3…0] 0↑/4↓ | 26 → 26, 0 [−1…0] 0↑/3↓ | −1 [−2…+2] 1↑/3↓ |
+| Wortschatz zugleich (Server) | 0 → 0, 0 [0…0] 0↑/0↓ | 0 → 0, 0 [0…0] 0↑/0↓ | 0 [0…0] 0↑/0↓ |
+| erstes → letztes Einfügen | 0 → 80, **+79 [+45…+104] 6↑/0↓** | 0 → 40, **+38 [+32…+75] 6↑/0↓** | −30 [−44…0] 1↑/5↓ |
+| bereit | 613 → 655, +12 [−63…+156] 3↑/3↓ | 600 → 598, +3 [−81…+145] 3↑/3↓ | +38 [−120…+136] 4↑/2↓ |
+| Sperrzeit 0–Fenster | 321 → 230, −80 [−135…+63] 1↑/5↓ | 258 → 266, +27 [−66…+78] 4↑/2↓ | +22 [−89…+96] 4↑/2↓ |
+
+**3G, erster Besuch, getippt nach der Übernahme (swerst)** (Paare: gegen 9642d82f 6, gegen 888 6, A/A 6)
+
+| Maß (ms bzw. Anzahl) | gegen 9642d82f: A → B, B−A [95 %] ↑/↓ | gegen 888: A → B, B−A [95 %] ↑/↓ | A/A: B−A [95 %] ↑/↓ |
+|---|---|---|---|
+| Karte → startklar | 1 705 → 1 695, −40 [−53…+67] 2↑/4↓ | 4 885 → 1 706, **−3 206 [−3 263…−3 110] 0↑/6↓** | +31 [−43…+89] 5↑/1↓ |
+| Runde starten → Frage | 110 → 125, +16 [−19…+61] 5↑/1↓ | 8 498 → 120, **−8 389 [−8 411…−8 292] 0↑/6↓** | 0 [−18…+39] 3↑/3↓ |
+| Lernen-Tipp → Frage | 2 363 → 2 422, +26 [−62…+148] 4↑/2↓ | 13 986 → 2 411, **−11 584 [−11 628…−11 483] 0↑/6↓** | +21 [−87…+54] 3↑/2↓ |
+| Lernen → Karten | 284 → 281, −17 [−85…+27] 2↑/4↓ | 272 → 270, +11 [−67…+32] 4↑/2↓ | +17 [−28…+48] 4↑/2↓ |
+| Lernen → Wortschatz ganz | 14 659 → 14 619, −32 [−96…+36] 2↑/4↓ | 13 941 → 14 628, **+683 [+650…+729] 6↑/0↓** | 0 [−26…+32] 3↑/3↓ |
+| Lernen → Kategorie „artikel“ da | 15 445 → 15 390, −41 [−131…+50] 2↑/4↓ | 15 382 → 15 381, +13 [−74…+53] 3↑/3↓ | +30 [−47…+61] 4↑/2↓ |
+| Wortschatz zugleich (Seite) | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| Wortschatz zugleich (Server) | 25 → 4, **−21 [−21…−21] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| erstes → letztes Einfügen | 3 332 → 12 888, **+9 532 [+9 479…+9 657] 6↑/0↓** | 1 → 12 897, **+12 897 [+12 811…+12 921] 6↑/0↓** | −6 [−93…+126] 3↑/3↓ |
+| bereit | 4 260 → 4 336, +73 [−13…+194] 5↑/1↓ | 4 254 → 4 233, +10 [−85…+89] 3↑/3↓ | +10 [−91…+159] 4↑/2↓ |
+| Sperrzeit 0–Fenster | 516 → 479, −48 [−240…+70] 2↑/4↓ | 648 → 432, −243 [−429…+13] 1↑/5↓ | −5 [−78…+157] 3↑/3↓ |
+
+**3G, zweiter Besuch, Wortschatz nicht im Speicher des Helfers (swzweit)** (Paare: gegen 9642d82f 6, gegen 888 6, A/A 6)
+
+| Maß (ms bzw. Anzahl) | gegen 9642d82f: A → B, B−A [95 %] ↑/↓ | gegen 888: A → B, B−A [95 %] ↑/↓ | A/A: B−A [95 %] ↑/↓ |
+|---|---|---|---|
+| Karte → startklar | 4 361 → 1 293, **−3 041 [−3 120…−2 962] 0↑/6↓** | 4 348 → 1 285, **−3 039 [−3 083…−2 979] 0↑/6↓** | +1 [−29…+28] 3↑/3↓ |
+| Runde starten → Frage | 176 → 140, −20 [−62…+30] 2↑/4↓ | 8 199 → 147, **−8 031 [−8 135…−7 980] 0↑/6↓** | −27 [−44…+11] 2↑/4↓ |
+| Lernen-Tipp → Frage | 5 261 → 2 079, **−3 114 [−3 245…−2 921] 0↑/6↓** | 13 282 → 2 159, **−11 130 [−11 235…−11 092] 0↑/6↓** | −57 [−188…+233] 3↑/3↓ |
+| Lernen → Karten | 282 → 258, 0 [−64…+59] 3↑/3↓ | 295 → 259, −3 [−86…+29] 3↑/3↓ | +1 [−115…+106] 3↑/3↓ |
+| Lernen → Wortschatz ganz | 13 161 → 13 238, +110 [−109…+284] 3↑/3↓ | 13 262 → 13 266, +1 [−106…+62] 3↑/3↓ | +15 [−106…+220] 3↑/3↓ |
+| Lernen → Kategorie „artikel“ da | 14 049 → 14 086, +55 [−121…+222] 4↑/2↓ | 14 090 → 14 019, −100 [−124…+9] 1↑/5↓ | −35 [−166…+313] 2↑/4↓ |
+| Wortschatz zugleich (Seite) | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| Wortschatz zugleich (Server) | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 26 → 4, **−22 [−22…−22] 0↑/6↓** | 0 [0…0] 0↑/0↓ |
+| erstes → letztes Einfügen | 0 → 11 242, **+11 242 [+11 162…+11 407] 6↑/0↓** | 0 → 11 419, **+11 419 [+11 313…+11 432] 6↑/0↓** | +136 [−134…+238] 4↑/2↓ |
+| bereit | 1 285 → 1 240, −29 [−121…+83] 2↑/4↓ | 1 207 → 1 219, −2 [−85…+195] 3↑/3↓ | +14 [−115…+140] 3↑/3↓ |
+| Sperrzeit 0–Fenster | 798 → 446, **−348 [−470…−273] 0↑/6↓** | 716 → 440, **−285 [−400…−155] 0↑/6↓** | +13 [−128…+85] 3↑/3↓ |
+
+**3G, „wieder“, Wortschatz im Speicher des Helfers (sw)** (Paare: gegen 9642d82f 6, gegen 888 6, A/A 6)
+
+| Maß (ms bzw. Anzahl) | gegen 9642d82f: A → B, B−A [95 %] ↑/↓ | gegen 888: A → B, B−A [95 %] ↑/↓ | A/A: B−A [95 %] ↑/↓ |
+|---|---|---|---|
+| Karte → startklar | 175 → 193, +22 [−60…+84] 5↑/1↓ | 196 → 197, +9 [−64…+35] 3↑/3↓ | −51 [−169…+15] 1↑/5↓ |
+| Runde starten → Frage | 153 → 154, +7 [−36…+44] 3↑/3↓ | 155 → 152, −5 [−30…+32] 2↑/4↓ | +7 [−4…+37] 4↑/2↓ |
+| Lernen-Tipp → Frage | 1 178 → 1 181, +107 [−210…+269] 4↑/2↓ | 1 165 → 1 185, +41 [−46…+179] 4↑/2↓ | +12 [−104…+80] 4↑/2↓ |
+| Lernen → Karten | 268 → 293, +13 [−130…+141] 3↑/3↓ | 238 → 257, +26 [−42…+78] 4↑/2↓ | +5 [−26…+43] 5↑/1↓ |
+| Lernen → Wortschatz ganz | 649 → 664, +70 [−104…+165] 4↑/2↓ | 559 → 653, +79 [+22…+138] 5↑/1↓ | −163 [−311…+9] 1↑/5↓ |
+| Lernen → Kategorie „artikel“ da | 1 134 → 1 202, +118 [−128…+314] 3↑/3↓ | 1 021 → 1 167, +155 [−116…+317] 5↑/1↓ | −138 [−233…+93] 2↑/4↓ |
+| Wortschatz zugleich (Seite) | 26 → 26, 0 [−4…0] 0↑/2↓ | 26 → 24, −2 [−4…0] 0↑/4↓ | 0 [−2…+2] 2↑/2↓ |
+| Wortschatz zugleich (Server) | 0 → 0, 0 [0…0] 0↑/0↓ | 0 → 0, 0 [0…0] 0↑/0↓ | 0 [0…0] 0↑/0↓ |
+| erstes → letztes Einfügen | 0 → 51, **+50 [+32…+101] 6↑/0↓** | 0 → 80, **+80 [+57…+125] 6↑/0↓** | +21 [−25…+50] 4↑/2↓ |
+| bereit | 616 → 600, +8 [−123…+135] 3↑/3↓ | 551 → 612, +69 [−81…+181] 5↑/1↓ | +4 [−88…+83] 3↑/3↓ |
+| Sperrzeit 0–Fenster | 265 → 265, +37 [−81…+90] 4↑/2↓ | 218 → 239, −1 [−63…+98] 3↑/3↓ | +18 [−16…+27] 5↑/1↓ |
+
+**Ehrlich – was die Zahlen sagen:**
+- **Zweiter Besuch, Wortschatz noch nicht beim Helfer (`swzweit`) – hier liegt der Gewinn dieser Runde.** 9642d82f
+  schickte dort alle 26 zugleich (`schonDa`), jetzt greift die Reihe: „Karte → startklar“ 4G 1 001 → 364 ms (−646, 6/6),
+  3G 4 361 → 1 293 ms (−3 041, 6/6); „Lernen-Tipp → Frage“ 4G −717, 3G −3 114 (je 6/6). Gegen 888 ebenso: Karte 4G −547,
+  3G −3 039; erste Frage 4G −1,6 s, 3G −11,1 s (je 6/6).
+- **Erster Besuch, getippt nach der Übernahme (`swerst`):** gegen 9642d82f nicht gesichert anders (Karte 4G −44
+  [−105…+16], 3G −40 [−53…+67]) – dort griff die Reihe schon zum größten Teil (die ersten 4 gingen vor, erst nach der
+  ersten fertigen Datei kamen die übrigen 22; 9642d82f 421 ms gegen 888 971 ms). Gegen 888: Karte 4G −599, 3G −3 206;
+  erste Frage 4G −1,7 s, 3G −11,6 s (je 6/6).
+- **„wieder“ (Wortschatz beim Helfer, `sw`):** keine Zeit gesichert langsamer. Die übrigen 22 Dateien gehen erst mit der
+  Antwort aus dem Speicher hinaus – „erstes → letztes Einfügen“ 0 → 40–80 ms (gesichert, so muss es sein); „Lernen →
+  Wortschatz ganz“ +70 bis +87 ms in drei von vier Vergleichen (je 4–5 von 6, nicht gesichert; A/A auf 3G −163
+  [−311…+9]). „Karte → startklar“ gegen 888 −9 / +9, gegen 9642d82f 4G −94 [−156…−40] 6/6 (gesichert schneller – ein
+  Weg, der schneller wäre, ist nicht zu sehen – Nachmessung mit 6 weiteren Paaren +24 [−37…+92] 4↑/2↓, zusammen 12 Paare
+  −40 [−94…+24] 4↑/8↓: Zufall), 3G +22. Nachmessung „Wortschatz ganz“ +73 [+10…+106] 5↑/1↓, zusammen 12 Paare +24
+  [−38…+87] 7↑/5↓.
+- **Gesichert langsamer gegen 888, nicht durch diese Runde:** 3G, erster Besuch nach der Übernahme: „Lernen →
+  Wortschatz ganz“ gegen 888 +683 [+650…+729] ms (6/6), gegen 9642d82f −32 (9642d82f hatte dort schon die Reihe). Das ist
+  der bekannte Preis der Reihe (runde, „Ehrlich (Endmessung)“: 4G Konto kalt +0,1–0,4 s), hier größer: beim ersten Besuch
+  holt der Helfer im Hintergrund nach (beim Server 5,6 MB gegen 1,9 MB für die Seite), und mit 4 statt 26 Strömen bekommt
+  der Wortschatz auf der langsamen Leitung einen kleineren Teil. Wer ihn ganz braucht, bekommt ihn trotzdem sofort: die
+  Spiele, „Runde starten“ mit Wortschatz, Vokabelmeister und jetzt auch Wörterbuch/Betonung/Kompass rufen eilig() (alle
+  zugleich). Mit ihm kommt auch „Sammlung ganz“ später (3G +366 [+352…+406], 6/6); „Kategorie ‚artikel‘ da“ 3G +13
+  (n. s.), 4G −210 (6/6, schneller).
+- **Einmal gesichert langsamer, ohne Ursache im geänderten Code:** 4G `swerst` „Lernen → Karten“ gegen 9642d82f +40 [+12…+83] 6/6;
+  gegen 888 −21, auf 3G −17, A/A ±50 – der Lernen-Tipp berührt den geänderten Code nicht (der Wortschatz startet erst
+  nach den Karten, 310–343 ms nach dem Tipp, 40–100 ms nach ihrem Bild). Nachmessung (6 weitere Paare, `--arten
+  swerst,sw`): +30 [−18…+41] 5↑/1↓; zusammen 12 Paare +36 [+12…+43] 11↑/1↓ – also wohl echt, aber nicht vom geänderten
+  Weg: `swzweit` +19 (4↑/2↓), „wieder“ −12 (5↑/7↓), obwohl dort derselbe Code läuft. Eine Spur (3 Läufe, gleiche
+  Bedingungen) zeigt im Abschnitt „lernen“ (bis zum Kartentipp) +20 ms Skript; darin liegt auch das Nachsehen im
+  Speicher, das erst nach dem Bild kommt – was das Bild selbst verzögert, ist nicht gefunden. Dieselbe Neigung stand
+  schon in runde Offen 5 (a) (889 gegen 888 mit Konto). Im selben Fall ist „Runde starten → Frage“ zusammen −30 [−50…−15]
+  1↑/11↓ (gesichert schneller: weniger Dateien zugleich einzulesen).
+- **Bytes:** „KB über die Leitung“ gegen 888 +5 KB (der Code von 889), gegen 9642d82f +1 KB (min/data-vocab.js +626 B,
+  gepackt ≈ +0,3 KB) – gesichert, so muss es sein.
+- Alles übrige der Auswertung (bereit, Sperrzeit, Langläufer 3 s nach der Frage, „Lernen → Wortschatz startet“) nirgends
+  gesichert langsamer; 3G `swzweit` Sperrzeit −348 bzw. −285 ms (6/6: 22 Dateien weniger zugleich einzulesen).
+
+**5. Richtiggestellt** (in den 889-Abschnitten oben, jeweils mit „Runde 2“ markiert): „Runde starten“ – im „Kurz“ (die
+0,3–0,7 s „Karte → startklar“ galten nur ohne Helfer: beim ersten Besuch vor der Übernahme, zum größten Teil auch danach,
+beim zweiten Besuch gar nicht – siehe Punkt 4) und bei der Weiche „vom Helfer“ (unter dem Helfer sagt transferSize
+nichts); runde Offen 4 (erledigt, Punkt 2) und Offen 6 (unter dem Helfer erledigt); Gesamt 1 Punkt 3 („immer Speicher
+oder Helfer“ – der Schluss „ohne Inhalt über die Leitung“ gilt nicht für den Helfer). Dazu die Kommentare in
+data-vocab.js. MODULE-PLAN.md M3b: Nachtrag Runde 2.
+
+**Sonden auf c4e0a659** (Code gleich diesem Stand; Hauptbaum, je Sonde eine Chromium-Sperre, Protokolle
+`/tmp/claude-0/r2/sonden/c4e0a659/`, Zusammenfassung `/tmp/claude-0/r2/sonden/zus.txt`):
+
+| Sonde | Ergebnis (ok / rot) |
+|---|---|
+| 889-helfer (H GP S K, neu) | 26 / 0; Gegenprobe 9642d82f (S, K): 6 rot (S1, S2, S4, S5 zweiter Besuch, K2, K3), 6 grün (S3 und S5 „wieder“ – dort ohnehin alle zugleich –, K1, K1b, K4) |
+| 889-nachbesserung (W R GP S) | 27 / 0 |
+| 889-runde (G und B) | 42 / 0 |
+| 887-daten | 96 / 0 |
+| 858-ladeweg | 14 / 0 |
+| 885-swvorladen | 32 / 0 |
+| 885-rueckkehr | 300 / 0 |
+| 885-sparsam, Fälle mit Helfer (SWa, SWc, SWL, SWa4, SWc4, SWR, SWR4, SWT, SWT6, SW402, SWTOR, SWS402, SWS0; supabase-js 2.119.0) | 79 / 2 (SWL, SW402 – die Sonde spielt „neue Fassung 887“ ein, rot auf jedem Stand ab 888, stadtweg); auf 9642d82f dieselben 79 / 2 |
+| 787-sprich-auswahl-hoerspiel | 19 / 0 |
+| betonung-uebung | 17 / 0 |
+| 772-aussprache-woerterbuch (Wörterbuch) | 17 / 0 |
+| 709-dorf-kompass (Kompass) | 17 / 0 |
+| 887-modul-app (mit supabase-js 2.117.3 für den Konto-Fall) | 139 / 0 (ohne supabase-js im ersten Lauf 129 / 0, Konto-Fall ausgelassen) |
+| 885-schlank | 43 / 0 |
+
+Dazu die Nachstellungen des Prüfers (`erstbesuch.js`, `zweitbesuch.js`, Kopie mit wählbarer Wurzel in
+`/tmp/claude-0/r2/pruefer/`) auf diesem Stand und auf 9642d82f, siehe Punkt 1. `node --check` für jede geänderte
+.js-Datei (Quelle und min/): ohne Fehler. `node werkzeug/fassung-setzen.js --nur-stempel` auf dem Endstand: „Stempel für
+194 Dateien gesetzt“, der Baum danach unverändert (min/ und Stempel waren seit 946513cf aktuell).
+
+**Platz:** gegenüber 9642d82f Code +5 099 Byte (data-vocab.js +3 955, app.js +809, sw.js +335 – nur der Kommentar
+an `KASTEN`), min/ +680 (min/data-vocab.js +626, min/app.js +36, min/app-teil-rest2.js +18), Werkzeug +35 811 (Sonde
+889-helfer +30 779, ladezeit-messen.js +5 032); dazu Logbuch und Modulplan (Richtigstellungen und dieser Abschnitt). Bis
+„bereit“ gepackt +0,3 KB (min/data-vocab.js +290 B, min/app.js +5 B); die Wortansichten liegen in min/app-teil-rest2.js
+(+18 B, nur wer sie öffnet). Jede Änderung an app.js gibt allen Teilen einen neuen Stempel (`dmaTeilPasst`, wie bei jeder
+Fassung); sw.js ändert sich nur im Kommentar, der Helfer wechselt mit 889 ohnehin (stadtweg). Stand insgesamt
+≈ 955 710 000 Byte (mit diesem Abschnitt), Reserve bis 10⁹ ≈ 44,3 MB.
+
+**Offen:**
+1. **KLEIN 2 – für 890, nicht gebaut (unsichtbar):** `fragenFuerNiveau` (app.js; Blitzrunde, Leiter) baut für JEDE Frage
+   alle Banken neu (`getBank()` jeder Kategorie, dann nach Niveau gefiltert) – mit dem ganzen Wortschatz 0,28 s je Frage
+   auf dem Prüfrechner bei CPU 1× (davon 0,24 s „Wortschatz“), auf einem Telefon grob ×3–4. Vorschlag: die Liste je
+   Niveau einmal je Runde bauen (neu, wenn sich der Wortschatz-Stand ändert, `WORDS.length`) und daraus ziehen; welche
+   Frage kommt, bliebe gleich verteilt (die Zufallsfolge wäre anders: `getBank` zieht Ablenker – darum mit einem Prüfer
+   auf die Verteilung wie bei `bankWortschatzThemen` in Gesamt 1). Derselbe Punkt wie Gesamt 1 Offen 2.
+2. **„wieder“ unter dem Helfer:** die übrigen 22 Dateien gehen erst mit der Antwort aus dem Speicher hinaus (Punkt 1,
+   Kosten). Gemessen ist das nirgends gesichert langsamer (Punkt 4); sollte es sich zeigen, wäre der nächste Schritt,
+   die Antwort schon beim Start von data-vocab.js zu holen (vor dem Lernen-Tipp, die Abfrage ist billig) – nicht gebaut.
+3. **„Lernen → Karten“ +36 ms (4G, erster Besuch nach der Übernahme, gegen 9642d82f, 11 von 12 Paaren; Punkt 4):**
+   Ursache nicht gefunden, gegen 888 nicht zu sehen. Beobachten zusammen mit runde Offen 5 (a); nächster Schritt eine
+   Spur mit Skript-Zeit je Datei im Abschnitt „lernen“ (`--spur-ordner`, DevTools).
+4. **`885-sparsam` SWL/SW402** weiter rot auf jedem Stand ab 888 (die Sonde spielt „neue Fassung 887“ fest ein, siehe
+   stadtweg); auf 9642d82f dieselben 2 rot.
+5. Gesamt 1 Offen 1 (doppelte Antworttexte, sichtbar → Funk), runde Offen 2, 5, 7 und stadtweg 1–5 unverändert; runde
+   Offen 6 nur noch ohne Helfer.
+6. `DMA_VERSION` erst bei der Lieferung (`node werkzeug/fassung-setzen.js 889`).

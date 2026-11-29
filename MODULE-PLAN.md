@@ -829,8 +829,10 @@ nicht am Umbau. Der zweite spürbare Gewinn im Raum kommt mit Schritt 8: kein `e
           Helfer. Jetzt sieht ladeWoerter unter dem Helfer in SEINEM Speicher nach (caches.match mit cacheName
           „dma-dateien-1“ je gestempelter Adresse): was dort liegt, geht sofort, der Rest in der Reihe; ohne Helfer wie
           bisher. Wörterbuch, Betonung im Text und Kompass holen den Wortschatz über wortschatzEilig(). Sonde
-          werkzeug/pruefe-889-helfer.js (mit ?mit-sw), Messung MIT Helfer (ladezeit-messen.js --arten swerst,swzweit,sw).
-          SPIELSYSTEM.md „Fassung 889 — Nachbesserung Gesamt (Runde 2)“.
+          werkzeug/pruefe-889-helfer.js (mit ?mit-sw), Messung MIT Helfer (ladezeit-messen.js --arten swerst,swzweit,sw):
+          zweiter Besuch „Karte → startklar“ 4G −0,65 s, 3G −3,0 s gegen 9642d82f (6/6); erster Besuch nach der
+          Übernahme gegen 9642d82f nicht gesichert anders (griff dort schon zum größten Teil); „wieder“ nirgends gesichert
+          langsamer. SPIELSYSTEM.md „Fassung 889 — Nachbesserung Gesamt (Runde 2)“.
        3. Der Zweig `renderChallengePicker` (Duell aus einer Kategorie-Liste) ist nicht angeschlossen – nur gemeldet,
           nicht entfernt.
   - **Nachbesserung 2 (Prüfer, Runde 2), 08.11.: 37b7396f, 8fe71b0e, a2902a16 (Code, Sonde, Messwerkzeug).** Für
